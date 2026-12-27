@@ -1,0 +1,64 @@
+{
+  "selected": "Logistic Regression",
+  "dataset": "data/synthetic_urls.csv",
+  "n_urls": 4000,
+  "test_size": 1000,
+  "models": {
+    "Random Forest": {
+      "accuracy": 0.975,
+      "precision": 0.974,
+      "recall": 0.9759519038076152,
+      "f1": 0.974974974974975,
+      "ms_per_url": 0.06287439999999833,
+      "tp": 487,
+      "fn": 12,
+      "fp": 13,
+      "tn": 488
+    },
+    "Logistic Regression": {
+      "accuracy": 0.977,
+      "precision": 0.9779116465863453,
+      "recall": 0.9759519038076152,
+      "f1": 0.9769307923771314,
+      "ms_per_url": 0.0016353999999978441,
+      "tp": 487,
+      "fn": 12,
+      "fp": 11,
+      "tn": 490
+    }
+  },
+  "top_features": [
+    [
+      "sus_word_count",
+      0.19383668646750174
+    ],
+    [
+      "shortener",
+      0.09920365300949889
+    ],
+    [
+      "num_special",
+      0.09352241336250942
+    ],
+    [
+      "query_length",
+      0.08169855065791248
+    ],
+    [
+      "host_entropy",
+      0.0772695100772438
+    ],
+    [
+      "host_length",
+      0.07460878014378405
+    ],
+    [
+      "url_length",
+      0.07122877333172614
+    ],
+    [
+      "digit_ratio",
+      0.05931623397665595
+    ]
+  ]
+}

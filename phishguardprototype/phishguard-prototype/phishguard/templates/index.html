@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGuard AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#0f766e; --teal-mid:#5eb8ae; --teal-soft:#e6f4f1; --teal-wash:#f3faf8;
+  --yellow:#f5c518; --yellow-soft:#fdf3c4; --yellow-wash:#fffbea; --yellow-ink:#7a5c00;
+  --bg:#fbfdfc; --card:#ffffff; --ink:#1d2f2d; --muted:#667f7b; --line:#e3eeec;
+  --bad:#b4531a; --bad-bg:#fff3ea; --bad-line:#f3cfb4;
+  --radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;min-height:100vh;font-size:15px}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.01em}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+
+header.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top .wrap{display:flex;align-items:center;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:1.05rem;color:var(--ink);text-decoration:none}
+.brand b{color:var(--teal);font-weight:600}
+nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+nav button{background:none;border:0;color:var(--muted);font:500 .9rem Inter;padding:19px 14px 17px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+nav button:hover{color:var(--ink)}
+nav button[aria-current="page"]{color:var(--teal);border-bottom-color:var(--yellow)}
+
+.hero{background:var(--teal-wash);border-bottom:1px solid var(--line);padding:56px 0 48px}
+.eyebrow{display:inline-block;font:500 .78rem Inter;color:var(--yellow-ink);background:var(--yellow-soft);padding:4px 12px;border-radius:999px}
+.hero h1{font-size:clamp(1.8rem,3.6vw,2.5rem);line-height:1.2;margin:16px 0 12px;max-width:20ch}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--yellow-soft) 62%)}
+.hero p{color:var(--muted);max-width:56ch;font-size:1.02rem}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px}
+.stat strong{display:block;font-size:1.35rem;font-weight:600;color:var(--teal)}
+.stat span{color:var(--muted);font-size:.82rem;display:block;max-width:22ch;line-height:1.4}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.scanner{margin-top:32px}
+.tabs{display:inline-flex;gap:4px;background:var(--teal-wash);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:16px}
+.tabs button{border:0;background:none;font:500 .86rem Inter;color:var(--muted);padding:6px 16px;border-radius:8px;cursor:pointer}
+.tabs button.on{background:#fff;color:var(--teal);box-shadow:0 1px 2px rgba(15,118,110,.12)}
+.inputrow{display:flex;gap:10px}
+input[type=text],textarea{width:100%;font:400 .95rem 'JetBrains Mono',monospace;color:var(--ink);background:#fff;border:1px solid #cfe0dd;border-radius:10px;padding:12px 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+input[type=text]:focus,textarea:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px var(--teal-soft)}
+textarea{min-height:100px;resize:vertical}
+.btn{border:0;background:var(--yellow);color:#3b2f00;font:600 .95rem Inter;padding:0 24px;border-radius:10px;cursor:pointer;white-space:nowrap;min-height:46px}
+.btn:hover{background:#f0bb00}
+.btn.ghost{background:#fff;border:1px solid var(--line);color:var(--muted);font-weight:500;min-height:36px;padding:0 14px;font-size:.85rem}
+.btn.ghost:hover{border-color:var(--teal-mid);color:var(--teal)}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;font-size:.83rem;color:var(--muted)}
+.chip{border:1px solid var(--line);background:#fff;color:var(--teal);font:500 .78rem Inter;padding:4px 11px;border-radius:999px;cursor:pointer}
+.chip:hover{background:var(--teal-wash);border-color:var(--teal-mid)}
+
+#result{display:none;margin-top:24px;padding-top:24px;border-top:1px solid var(--line)}
+#result.show{display:block}
+.verdict{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;padding:20px 24px;border-radius:var(--radius);border:1px solid}
+.verdict.safe{background:var(--teal-wash);border-color:#bfe3dc}
+.verdict.phish{background:var(--bad-bg);border-color:var(--bad-line)}
+.ring{position:relative;width:96px;height:96px}
+.ring svg{transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 1.2rem Inter;line-height:1.1}
+.ring .num small{display:block;font:400 .65rem Inter;color:var(--muted)}
+.badge{font:600 1.5rem Inter}
+.safe .badge{color:var(--teal)} .phish .badge{color:var(--bad)}
+.verdict .url{font:400 .85rem 'JetBrains Mono',monospace;color:var(--muted);word-break:break-all;margin-top:2px}
+.verdict .meta{margin-top:8px;font-size:.82rem;color:var(--muted)}
+.cols{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;margin-top:24px}
+h3.sec{font-size:.95rem;margin-bottom:12px}
+ul.reasons{list-style:none;display:grid;gap:6px}
+ul.reasons li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:.9rem}
+.dot{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:.7rem;font-weight:700;margin-top:1px}
+.dot.bad{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad-line)} .dot.ok{background:var(--teal-soft);color:var(--teal)}
+.pts{margin-left:auto;font:400 .75rem 'JetBrains Mono';color:var(--muted);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{font:500 .72rem Inter;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+td.v{font-family:'JetBrains Mono',monospace;font-size:.82rem}
+.flag{display:inline-block;padding:1px 9px;border-radius:999px;font:500 .72rem Inter}
+.flag.r{background:var(--bad-bg);color:var(--bad)} .flag.g{background:var(--teal-soft);color:var(--teal)} .flag.n{background:var(--yellow-soft);color:var(--yellow-ink)}
+
+main section.page{display:none;padding:48px 0 64px}
+main section.page.on{display:block}
+.pagehead{margin-bottom:24px}
+.pagehead h2{font-size:1.7rem;margin-top:10px}
+.pagehead p{color:var(--muted);max-width:62ch;margin-top:6px}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.step{padding:16px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);text-align:left;counter-increment:s}
+.pipeline{counter-reset:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;margin-bottom:10px;border-radius:50%;background:var(--yellow-soft);color:var(--yellow-ink);font:600 .8rem Inter}
+.step b{display:block;font-weight:600;font-size:.95rem}
+.step span{font-size:.8rem;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+.step:last-child{background:var(--teal-wash);border-color:#bfe3dc}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:14px}
+.card h3{font-size:1rem;margin-bottom:8px}
+.card p,.card li{font-size:.9rem;color:var(--muted)}
+.card ul{padding-left:18px;display:grid;gap:4px}
+.tag{display:inline-block;font:500 .72rem Inter;color:var(--yellow-ink);background:var(--yellow-soft);padding:2px 10px;border-radius:999px;margin-bottom:10px}
+.tag.t{color:var(--teal);background:var(--teal-soft)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.kpi small{color:var(--muted);font:500 .72rem Inter;text-transform:uppercase;letter-spacing:.06em}
+.kpi strong{display:block;font:600 1.6rem Inter;color:var(--teal);margin:2px 0}
+.kpi span{font-size:.8rem;color:var(--muted)}
+.cm{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;font-size:.86rem;align-items:stretch}
+.cm div{padding:10px;border-radius:8px;text-align:center}
+.cm .h{background:none;color:var(--muted);font:500 .72rem Inter;text-transform:uppercase;letter-spacing:.05em;display:grid;place-items:center}
+.cm label{display:block;font:500 .72rem Inter;margin-bottom:4px}
+.cm input{width:100%;text-align:center;font:600 1.15rem Inter;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px}
+.cm .tp,.cm .tn{background:var(--teal-soft);color:var(--teal)}
+.cm .fp,.cm .fn{background:var(--yellow-soft);color:var(--yellow-ink)}
+.bar{height:8px;background:var(--teal-soft);border-radius:99px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--teal-mid);border-radius:99px}
+.bar i.y{background:var(--yellow)}
+.note{font-size:.82rem;color:var(--yellow-ink);margin-top:14px;padding:10px 14px;background:var(--yellow-wash);border:1px solid var(--yellow-soft);border-radius:8px}
+.empty{text-align:center;color:var(--muted);padding:32px 0}
+footer{border-top:1px solid var(--line);background:#fff;color:var(--muted);text-align:center;padding:22px 20px;font-size:.82rem}
+footer b{color:var(--teal);font-weight:600}
+
+@media (max-width:860px){
+  .cols,.grid3,.grid2,.pipeline{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .verdict{grid-template-columns:1fr;justify-items:center;text-align:center}
+  .inputrow{flex-direction:column}
+  .top .wrap{height:auto;flex-wrap:wrap;padding-top:12px}
+  nav{width:100%;margin-left:0}
+  nav button{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" onclick="show('scan');return false">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.4 5 13.2 12 15 7-1.8 12-7.6 12-15V7L16 2Z" fill="#5eb8ae"/><path d="M16 2 4 7v8c0 7.4 5 13.2 12 15V2Z" fill="#0f766e"/><path d="m10.5 16 4 4 7-8" fill="none" stroke="#f5c518" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Phish<b>Guard</b> AI</span>
+    </a>
+    <nav id="nav">
+      <button data-p="scan" aria-current="page">Scanner</button>
+      <button data-p="how">How it works</button>
+      <button data-p="metrics">Model metrics</button>
+      <button data-p="history">History</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- SCANNER -->
+<section class="page on" id="p-scan" style="padding:0">
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">AI-based phishing detection</span>
+        <h1>Spot fake links and messages <em>before</em> you click.</h1>
+        <p>Paste a URL or a suspicious message. PhishGuard AI scores how the link looks and behaves, then tells you <b>Safe</b> or <b>Phishing</b> with a confidence score and the reasons in plain words.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong>~5M</strong><span>phishing attacks worldwide in 2023, a record year</span></div>
+        <div class="stat"><strong>853,244</strong><span>attacks in Q4 2025 alone</span></div>
+        <div class="stat"><strong>+35%</strong><span>rise in SMS fraud in Q3 2025</span></div>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap scanner">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="on" id="tab-url" role="tab">Check a URL</button>
+        <button id="tab-msg" role="tab">Check a message</button>
+      </div>
+
+      <div id="mode-url">
+        <div class="inputrow">
+          <input type="text" id="urlIn" placeholder="https://example.com/login" autocomplete="off" spellcheck="false" aria-label="URL to check">
+          <button class="btn" id="scanUrl">Scan link</button>
+        </div>
+      </div>
+      <div id="mode-msg" hidden>
+        <textarea id="msgIn" placeholder="Paste the SMS / WhatsApp / email text here…" aria-label="Message to check"></textarea>
+        <div style="margin-top:10px"><button class="btn" id="scanMsg" style="min-height:46px">Scan message</button></div>
+      </div>
+
+      <div class="samples">
+        <span>Try an example:</span>
+        <button class="chip" data-s="https://www.wikipedia.org/wiki/Phishing">legit link</button>
+        <button class="chip" data-s="http://secure-login.sbi-kyc-update.xyz/verify?acct=1&otp=now">fake bank</button>
+        <button class="chip" data-s="http://192.168.45.7/paytm/confirm-upi.html">IP address</button>
+        <button class="chip" data-s="http://amazon.account-verify.top@bit.ly/x9Qa">@ + shortener</button>
+        <button class="chip" data-m="Dear customer, your SBI account is blocked. Complete KYC within 24 hrs to avoid suspension: http://sbi-kyc-update.xyz/verify Share OTP to confirm.">sample SMS</button>
+      </div>
+
+      <div id="result" aria-live="polite"></div>
+    </div>
+  </div>
+  <div style="height:48px"></div>
+</section>
+
+<!-- HOW -->
+<section class="page" id="p-how">
+  <div class="wrap">
+    <div class="pagehead"><span class="tag">Unit 3 · Computational &amp; CSE Innovation</span>
+      <h2>How PhishGuard AI works</h2>
+      <p>A software-only machine-learning tool. It judges a link by its features, not just by a blacklist, so it can flag brand-new phishing sites.</p></div>
+    <div class="pipeline">
+      <div class="step"><b>URL input</b><span>Link or message pasted by user</span></div>
+      <div class="step"><b>Clean</b><span>Trim, lowercase, pull URLs from text</span></div>
+      <div class="step"><b>Extract features</b><span>Length, dots, @, IP, HTTPS, words, domain age</span></div>
+      <div class="step"><b>ML model</b><span>Random Forest / Logistic Regression</span></div>
+      <div class="step"><b>Verdict</b><span>Safe or Phishing + confidence</span></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><span class="tag t">Features</span><h3>What the model looks at</h3>
+        <ul><li>URL length and number of dots</li><li>@ symbol in the link</li><li>IP address instead of a domain</li><li>HTTPS present or missing</li><li>Suspicious words (login, verify, OTP…)</li><li>Domain age</li></ul></div>
+      <div class="card"><span class="tag t">Stack</span><h3>Tools used</h3>
+        <ul><li>Python + Scikit-learn</li><li>Datasets: PhishTank, UCI phishing</li><li>Streamlit web interface</li><li>Metrics: accuracy, precision, recall, F1</li></ul></div>
+      <div class="card"><span class="tag t">Why it is new</span><h3>Explains its answer</h3>
+        <p>Blacklists only catch links that were already reported. PhishGuard AI shows the reasons in plain words, so non-experts learn what to look for.</p></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><span class="tag">Problem</span><h3>Phishing outpaces blacklists</h3>
+        <p>Attackers create thousands of new fake links every day. Students, UPI and online banking users, and staff of small organisations cannot tell a fake login page from a real one in a few seconds.</p></div>
+      <div class="card"><span class="tag">Pilot</span><h3>One class, one week</h3>
+        <ul><li>20–30 second-year cybersecurity students</li><li>~200 test links, half phishing (PhishTank), half legitimate</li><li>Users note whether verdict and reasons helped</li></ul></div>
+    </div>
+    <div class="card" style="margin-top:16px"><span class="tag">Risks &amp; limits</span><h3>Honest limitations</h3>
+      <ul><li><b>New attacks:</b> models trained on old data can miss new styles, so regular retraining is needed.</li>
+      <li><b>False alarms:</b> safe but unusual links may be flagged.</li>
+      <li><b>Data bias:</b> public datasets may not match links seen in India.</li>
+      <li><b>Left out on purpose:</b> email attachments, fake-logo detection, regional languages.</li></ul></div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section class="page" id="p-metrics">
+  <div class="wrap">
+    <div class="pagehead"><span class="tag">Evaluation</span>
+      <h2>Model metrics</h2>
+      <p>Targets come from the pilot plan. Enter your own confusion-matrix counts below to compute real results for your documentation.</p></div>
+    <div class="kpis">
+      <div class="kpi"><small>Accuracy target</small><strong>≥ 95%</strong><span>on held-out test set</span></div>
+      <div class="kpi"><small>Recall target</small><strong>≥ 90%</strong><span>few phishing links slip through</span></div>
+      <div class="kpi"><small>Speed target</small><strong>&lt; 1 s</strong><span>verdict per link</span></div>
+      <div class="kpi"><small>Usefulness target</small><strong>8 / 10</strong><span>users say reasons helped</span></div>
+    </div>
+    <div class="grid2" style="align-items:start">
+      <div class="card">
+        <h3>Confusion matrix (enter your counts)</h3>
+        <div class="cm">
+          <div class="h"></div><div class="h">Predicted phishing</div><div class="h">Predicted safe</div>
+          <div class="h">Actual phishing</div>
+          <div class="tp"><label for="tp">True positive</label><input id="tp" type="number" min="0" value="0"></div>
+          <div class="fn"><label for="fn">False negative</label><input id="fn" type="number" min="0" value="0"></div>
+          <div class="h">Actual safe</div>
+          <div class="fp"><label for="fp">False positive</label><input id="fp" type="number" min="0" value="0"></div>
+          <div class="tn"><label for="tn">True negative</label><input id="tn" type="number" min="0" value="0"></div>
+        </div>
+        <div class="note">Recall matters most: a missed phishing link (false negative) costs more than a false alarm.</div>
+      </div>
+      <div class="card">
+        <h3>Computed results</h3>
+        <div id="metricOut"><p class="empty">Enter counts to see accuracy, precision, recall and F1.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="page" id="p-history">
+  <div class="wrap">
+    <div class="pagehead"><span class="tag">Session log</span>
+      <h2>Scan history</h2>
+      <p>Every link checked in this browser session.</p></div>
+    <div class="card">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px"><button class="btn ghost" id="clearH">Clear history</button></div>
+      <div id="histOut"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <b>PhishGuard AI</b> · Innovation &amp; Entrepreneurship-I · G. Kavyanjali &amp; Y. Sravanthi · B.Tech Cybersecurity, Second Year
+</footer>
+
+<script>
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- navigation ---------- */
+function show(p){
+  document.querySelectorAll('main section.page').forEach(s => s.classList.toggle('on', s.id === 'p-' + p));
+  document.querySelectorAll('#nav button').forEach(b => {
+    if (b.dataset.p === p) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current');
+  });
+  if (p === 'history') renderHistory();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('#nav button').forEach(b => b.onclick = () => show(b.dataset.p));
+
+
+/* ---------- scanner mode tabs ---------- */
+function mode(m){
+  $('#tab-url').classList.toggle('on', m === 'url'); $('#tab-msg').classList.toggle('on', m === 'msg');
+  $('#mode-url').hidden = m !== 'url'; $('#mode-msg').hidden = m !== 'msg';
+  $('#result').classList.remove('show');
+}
+$('#tab-url').onclick = () => mode('url');
+$('#tab-msg').onclick = () => mode('msg');
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  if (c.dataset.m){ mode('msg'); $('#msgIn').value = c.dataset.m; scanMessage(); }
+  else { mode('url'); $('#urlIn').value = c.dataset.s; scanUrl(); }
+});
+
+/* ---------- rendering ---------- */
+function ringSVG(pct, color){
+  const r = 56, c = 2 * Math.PI * r;
+  return `<svg width="96" height="96" viewBox="0 0 132 132"><circle cx="66" cy="66" r="${r}" fill="none" stroke="#e3eeec" stroke-width="9"/>
+  <circle cx="66" cy="66" r="${r}" fill="none" stroke="${color}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - pct/100)}"/></svg>`;
+}
+function render(res, ms, extra){
+  const phish = res.p >= 0.5;
+  const conf = Math.min(99, Math.round((phish ? res.p : 1 - res.p) * 100));
+  const f = res.features;
+  const flag = (t, cls) => `<span class="flag ${cls}">${t}</span>`;
+  const rows = [
+    ['URL length', f.len + ' chars', f.len > 75 ? flag('High','r') : f.len > 54 ? flag('Medium','n') : flag('Normal','g')],
+    ['Number of dots', f.dots, f.dots > 4 ? flag('High','r') : flag('Normal','g')],
+    ['@ symbol', f.at ? 'yes' : 'no', f.at ? flag('Risky','r') : flag('Clear','g')],
+    ['IP address in link', f.ip ? 'yes' : 'no', f.ip ? flag('Risky','r') : flag('Clear','g')],
+    ['HTTPS', f.https ? 'yes' : 'no', f.https ? flag('Secure','g') : flag('Missing','r')],
+    ['Suspicious words', f.words, f.words ? flag('Found','r') : flag('None','g')],
+    ['Domain age', 'not checked', flag('Needs WHOIS','n')]
+  ];
+  $('#result').innerHTML = `
+    <div class="verdict ${phish ? 'phish' : 'safe'}">
+      <div class="ring">${ringSVG(conf, phish ? '#e08a4f' : '#3aa89c')}<div class="num"><div>${conf}%<small>confidence</small></div></div></div>
+      <div>
+        <div class="badge">${phish ? '⚠ Phishing' : '✔ Safe'}</div>
+        <div class="url">${esc(res.raw.length > 120 ? res.raw.slice(0,120) + '…' : res.raw)}</div>
+        <div class="meta">Model: ${res.model} · risk ${res.score}/100 · verdict in ${ms} ms${extra ? ' · ' + extra : ''}</div>
+      </div>
+    </div>
+    <div class="cols">
+      <div><h3 class="sec">Why this verdict</h3>
+        <ul class="reasons">${res.reasons.map(r => `<li><span class="dot ${r.bad ? 'bad' : 'ok'}">${r.bad ? '!' : '✓'}</span><span>${esc(r.text)}</span></li>`).join('')}</ul></div>
+      <div><h3 class="sec">Extracted features</h3>
+        <table><thead><tr><th>Feature</th><th>Value</th><th>Flag</th></tr></thead>
+        <tbody>${rows.map(r => `<tr><td>${r[0]}</td><td class="v">${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table></div>
+    </div>`;
+  $('#result').classList.add('show');
+  log(res, phish, conf);
+}
+
+/* ---------- scan actions (call the Python/scikit-learn model through the Flask API) ---------- */
+async function api(text, m){
+  try {
+    const r = await fetch('/api/scan', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({text, mode:m})});
+    const d = await r.json();
+    if (!r.ok){ $('#result').innerHTML = '<p class="empty">' + esc(d.error || 'Scan failed.') + '</p>'; $('#result').classList.add('show'); return; }
+    render(d, d.ms, d.extra);
+  } catch(e){ $('#result').innerHTML = '<p class="empty">Could not reach the PhishGuard server. Is app.py running?</p>'; $('#result').classList.add('show'); }
+}
+function scanUrl(){ const v = $('#urlIn').value.trim(); if (!v){ $('#urlIn').focus(); return; } api(v, 'url'); }
+function scanMessage(){ const v = $('#msgIn').value.trim(); if (!v){ $('#msgIn').focus(); return; } api(v, 'msg'); }
+$('#scanUrl').onclick = scanUrl;
+$('#scanMsg').onclick = scanMessage;
+$('#urlIn').addEventListener('keydown', e => { if (e.key === 'Enter') scanUrl(); });
+
+/* ---------- history (in memory; localStorage only as a convenience) ---------- */
+let hist = [];
+try { hist = JSON.parse(localStorage.getItem('pg-hist') || '[]'); } catch(e){}
+function log(res, phish, conf){
+  hist.unshift({t:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}), u:res.raw.slice(0,90), phish, conf});
+  hist = hist.slice(0, 50);
+  try { localStorage.setItem('pg-hist', JSON.stringify(hist)); } catch(e){}
+}
+function renderHistory(){
+  $('#histOut').innerHTML = hist.length
+    ? `<table><thead><tr><th>Time</th><th>Link / message</th><th>Verdict</th><th>Confidence</th></tr></thead><tbody>${hist.map(h => `<tr><td class="v">${h.t}</td><td class="v">${esc(h.u)}</td><td><span class="flag ${h.phish ? 'r' : 'g'}">${h.phish ? 'Phishing' : 'Safe'}</span></td><td class="v">${h.conf}%</td></tr>`).join('')}</tbody></table>`
+    : '<p class="empty">No scans yet. Run a check on the Scanner page.</p>';
+}
+$('#clearH').onclick = () => { hist = []; try { localStorage.removeItem('pg-hist'); } catch(e){} renderHistory(); };
+
+/* ---------- metrics calculator ---------- */
+function metrics(){
+  const [tp,fn,fp,tn] = ['tp','fn','fp','tn'].map(id => Math.max(0, +$('#'+id).value || 0));
+  const n = tp + fn + fp + tn;
+  if (!n){ $('#metricOut').innerHTML = '<p class="empty">Enter counts to see accuracy, precision, recall and F1.</p>'; return; }
+  const acc = (tp + tn) / n, pre = tp + fp ? tp / (tp + fp) : 0, rec = tp + fn ? tp / (tp + fn) : 0;
+  const f1 = pre + rec ? 2 * pre * rec / (pre + rec) : 0;
+  const row = (name, v, goal) => `<div style="display:flex;justify-content:space-between;font-weight:600"><span>${name}</span><span class="mono">${(v*100).toFixed(1)}%${goal ? ` <span class="flag ${v >= goal ? 'g' : 'r'}">${v >= goal ? 'target met' : 'below target'}</span>` : ''}</span></div><div class="bar"><i class="${name==='Recall'?'y':''}" style="width:${v*100}%"></i></div>`;
+  $('#metricOut').innerHTML = row('Accuracy', acc, .95) + row('Precision', pre) + row('Recall', rec, .90) + row('F1 score', f1) + `<p style="font-size:.82rem;color:var(--muted)">Based on ${n} test links.</p>`;
+}
+['tp','fn','fp','tn'].forEach(id => $('#'+id).addEventListener('input', metrics));
+
+/* ---------- trained-model results from metrics.json ---------- */
+fetch('/api/metrics').then(r => r.json()).then(m => {
+  const x = m.models[m.selected];
+  ['tp','fn','fp','tn'].forEach(k => $('#'+k).value = x[k]);
+  metrics();
+  $('#metricOut').insertAdjacentHTML('beforeend', `<p style="font-size:.8rem;color:var(--yellow-ink);margin-top:8px">${m.selected} on ${m.test_size} held-out URLs from <b>${esc(m.dataset)}</b>. Average prediction time ${x.ms_per_url.toFixed(3)} ms per URL.</p>`);
+}).catch(() => {});
+show('scan');
+</script>
+</body>
+</html>
